@@ -1,6 +1,14 @@
 
 # Changelog
 
+## [Unreleased] - 2026-12-26
+
+### Fixed
+- Closing the desktop app left its backend server running, and the next start used that old server, also after
+  an update (fleet BUG-136). The app now stops the whole backend on exit, and at startup removes a server that an
+  earlier run left behind. Dev servers and services on the port are not touched.
+- The desktop app reports when another program holds its port. It used to say "ready" and show the other server.
+
 ## 0.3.2 (2026-06-27)
 
 ### Fixed
