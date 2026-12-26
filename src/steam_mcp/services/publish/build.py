@@ -37,8 +37,16 @@ async def generate_vdf(
     branch: str = "",
     desc: str = "",
     content_root: str = "",
+    app_id: int = 0,
+    depot_id: int = 0,
 ) -> dict:
-    return vdf.generate_build_vdfs(branch=branch, desc=desc, content_root_override=content_root)
+    return vdf.generate_build_vdfs(
+        app_id=app_id or None,
+        depot_id=depot_id or None,
+        branch=branch,
+        desc=desc,
+        content_root_override=content_root,
+    )
 
 
 async def upload_build(
@@ -53,16 +61,16 @@ async def upload_build(
     return await asyncio.to_thread(steamcmd_runner.run_app_build, app_build_vdf, dry_run=dry_run)
 
 
-async def upload_prerelease(content_root: str = "", dry_run: bool = True) -> dict:
-    gen = await generate_vdf(branch="beta", content_root=content_root)
+async def upload_prerelease(content_root: str = "", dry_run: bool = True, app_id: int = 0, depot_id: int = 0) -> dict:
+    gen = await generate_vdf(branch="beta", content_root=content_root, app_id=app_id, depot_id=depot_id)
     if not gen.get("success"):
         return gen
     upload = await upload_build(gen["app_build_vdf"], dry_run=dry_run)
     return {"success": upload.get("success", False), "phase": "prerelease", "vdf": gen, "upload": upload}
 
 
-async def upload_release(content_root: str = "", dry_run: bool = True) -> dict:
-    gen = await generate_vdf(branch="default", content_root=content_root)
+async def upload_release(content_root: str = "", dry_run: bool = True, app_id: int = 0, depot_id: int = 0) -> dict:
+    gen = await generate_vdf(branch="default", content_root=content_root, app_id=app_id, depot_id=depot_id)
     if not gen.get("success"):
         return gen
     upload = await upload_build(gen["app_build_vdf"], dry_run=dry_run)

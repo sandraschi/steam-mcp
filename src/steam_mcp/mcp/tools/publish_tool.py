@@ -37,23 +37,26 @@ async def steam_publish(
     depot_id: Annotated[int, Field(description="Steam Depot ID for upload operations.")] = 0,
     build_dir: Annotated[str, Field(description="Path to build directory for upload.")] = "",
     dry_run: Annotated[bool, Field(description="Preview without uploading.")] = True,
-    branch: Annotated[str, Field(description="Steam branch for upload (e.g. beta, public).")] = "beta",
+    branch: Annotated[str, Field(description="Steam branch for generate_vdf and upload_build (e.g. beta).")] = "beta",
 ) -> dict[str, Any]:
     """Steamworks publishing pipeline: status checks, VDF generation, and SteamPipe upload orchestration."""
     if operation == "status":
         return await publish_status()
     if operation == "checklist":
-        return await publish_checklist()
+        return publish_checklist(build_path=build_dir)
     if operation == "monetization":
-        return await monetization_guide()
+        return monetization_guide()
     if operation == "validate_build":
         return await validate_build(build_dir)
     if operation == "generate_vdf":
-        return await generate_vdf(app_id, depot_id)
+        return await generate_vdf(branch=branch, content_root=build_dir, app_id=app_id, depot_id=depot_id)
     if operation == "upload_build":
-        return await upload_build(app_id, depot_id, build_dir, branch, dry_run)
+        gen = await generate_vdf(branch=branch, content_root=build_dir, app_id=app_id, depot_id=depot_id)
+        if not gen.get("success"):
+            return gen
+        return await upload_build(gen["app_build_vdf"], dry_run=dry_run)
     if operation == "upload_prerelease":
-        return await upload_prerelease(app_id, depot_id, build_dir, branch, dry_run)
+        return await upload_prerelease(build_dir, dry_run, app_id, depot_id)
     if operation == "upload_release":
-        return await upload_release(app_id, depot_id, build_dir, branch, dry_run)
+        return await upload_release(build_dir, dry_run, app_id, depot_id)
     return {"success": False, "message": f"Unknown operation: {operation}", "data": None}

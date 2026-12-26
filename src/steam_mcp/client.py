@@ -10,13 +10,7 @@ _client: httpx.AsyncClient | None = None
 
 
 async def init_client() -> None:
-    global _client
-    if _client is None:
-        _client = httpx.AsyncClient(
-            timeout=30.0,
-            headers={"User-Agent": f"steam-mcp/{__version__}"},
-            follow_redirects=True,
-        )
+    get_client()
 
 
 async def close_client() -> None:
@@ -27,6 +21,12 @@ async def close_client() -> None:
 
 
 def get_client() -> httpx.AsyncClient:
+    """Return the shared client. Created on first use, because stdio mode has no FastAPI lifespan."""
+    global _client
     if _client is None:
-        raise RuntimeError("HTTP client not initialized - server lifespan did not run")
+        _client = httpx.AsyncClient(
+            timeout=30.0,
+            headers={"User-Agent": f"steam-mcp/{__version__}"},
+            follow_redirects=True,
+        )
     return _client

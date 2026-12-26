@@ -11,6 +11,7 @@ from .client import close_client, init_client
 from .config import settings
 from .mcp import tools as _tools  # noqa: F401 - triggers @mcp.tool registration
 from .mcp.registry import mcp
+from .request_log import setup_request_log
 from .web import setup_webapp
 
 logger = structlog.get_logger("steam-mcp")
@@ -33,16 +34,19 @@ def _register_skills_provider() -> None:
 _register_skills_provider()
 
 
+_mcp_asgi = mcp.http_app(path="/")
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     await init_client()
     logger.info("steam_mcp_started", port=settings.backend_port, version=__version__)
-    yield
+    # A mounted app's lifespan does not run by itself, and /mcp needs its session manager.
+    async with _mcp_asgi.lifespan(app):
+        yield
     await close_client()
     logger.info("steam_mcp_stopped")
 
-
-_mcp_asgi = mcp.http_app(path="/")
 
 _STEAM_TAURI = os.environ.get("STEAM_TAURI", "").lower() in ("1", "true", "yes")
 
@@ -63,19 +67,14 @@ app.add_middleware(
     allow_headers=["*"],
 )
 setup_webapp(app)
+setup_request_log(app)
 app.mount("/mcp", _mcp_asgi)
 
 
 def main():
-    import sys
+    from .transport import run_server
 
-    if "--http" in sys.argv or "--port" in sys.argv or len(sys.argv) > 1:
-        from .transport import run_server
-
-        run_server(mcp, "steam-mcp")
-    else:
-        print("Starting Steam-MCP via STDIO...", file=sys.stderr)
-        mcp.run(transport="stdio")
+    run_server(mcp, "steam-mcp")
 
 
 if __name__ == "__main__":

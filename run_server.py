@@ -10,9 +10,8 @@ if getattr(sys, "frozen", False):
     if meipass:
         os.environ.setdefault("STEAM_MCP_REPO_ROOT", meipass)
 
+from steam_mcp.server import mcp  # registers the tools; also makes PyInstaller bundle the HTTP app
 from steam_mcp.transport import run_server
-from steam_mcp.mcp.registry import mcp
 
 if __name__ == "__main__":
     run_server(mcp, "steam-mcp")
-

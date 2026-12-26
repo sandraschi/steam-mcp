@@ -7,6 +7,8 @@ from httpx import ASGITransport, AsyncClient
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
+from steam_mcp import __version__
+
 
 @pytest.fixture
 async def client():
@@ -32,7 +34,7 @@ async def test_api_status(client):
     r = await client.get("/api/status")
     data = r.json()
     assert data["status"] == "ok"
-    assert data["version"] == "0.3.1"
+    assert data["version"] == __version__
     assert data["tool_count"] >= 10
 
 
@@ -52,7 +54,7 @@ async def test_api_capabilities(client):
     assert r.status_code == 200
     data = r.json()
     assert data["status"] == "ok"
-    assert data["server"]["version"] == "0.3.1"
+    assert data["server"]["version"] == __version__
     assert data["tools"]["count"] >= 10
     assert data["endpoints"]["manifest"] == "/.well-known/mcp/manifest.json"
 
@@ -113,3 +115,34 @@ async def test_steam_publish_checklist(client):
     data = r.json()["data"]
     assert data["success"] is True
     assert data["data"]["player_count"] >= 0
+
+
+@pytest.mark.asyncio
+async def test_request_log_keeps_path_and_status_only(client):
+    before = (await client.get("/api/v1/request-log")).json()["count"]
+    await client.get("/api/tools/no-such-tool?token=secret")
+    await client.get("/health")
+    log = (await client.get("/api/v1/request-log")).json()
+    assert log["count"] == before + 1
+    assert log["requests"][-1] == {"method": "GET", "path": "/api/tools/no-such-tool", "status": 404}
+
+
+def test_mcp_endpoint_answers_initialize():
+    from starlette.testclient import TestClient
+
+    from steam_mcp.server import app
+
+    message = {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "initialize",
+        "params": {
+            "protocolVersion": "2024-11-05",
+            "capabilities": {},
+            "clientInfo": {"name": "test", "version": "1"},
+        },
+    }
+    with TestClient(app) as http:
+        r = http.post("/mcp/", json=message, headers={"Accept": "application/json, text/event-stream"})
+    assert r.status_code == 200
+    assert "Steam-MCP" in r.text
