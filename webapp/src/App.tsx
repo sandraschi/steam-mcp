@@ -1,12 +1,12 @@
-import { Routes, Route } from "react-router-dom";
+import { Route, Routes } from "react-router-dom";
 import AppLayout from "@/components/layout/AppLayout";
 import Chat from "@/pages/chat";
 import Dashboard from "@/pages/dashboard";
 import Games from "@/pages/games";
+import Help from "@/pages/help";
 import Logs from "@/pages/logs";
 import Profile from "@/pages/profile";
 import Settings from "@/pages/settings";
-import Help from "@/pages/help";
 
 export default function App() {
   return (
