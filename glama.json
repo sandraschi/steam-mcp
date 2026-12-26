@@ -1,6 +1,6 @@
 {
   "name": "steam-mcp",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "description": "FastMCP 3.2 Steam portmanteau server — profile, library, stats, store, workshop, and publishing tools with React dashboard and Prefab UI cards",
   "author": "Sandra Schipal",
   "license": "MIT",
