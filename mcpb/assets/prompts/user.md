@@ -1,4 +1,4 @@
-# Steam-MCP — User Guide & Tutorials
+# Steam-MCP - User Guide & Tutorials
 
 This document teaches end users and AI agents how to accomplish common Steam tasks through steam-mcp. Every tutorial includes the tool, required arguments, expected output, and troubleshooting tips.
 
@@ -63,13 +63,13 @@ http://127.0.0.1:11020/.well-known/mcp/manifest.json
 }
 ```
 
-**Prefab alternative:** `show_store_search_card(query="Godot")` — renders a visual card.
+**Prefab alternative:** `show_store_search_card(query="Godot")` - renders a visual card.
 
 **How it works:** The Steam store search API returns games, DLC, software, and videos matching the query. Results include app ID, name, thumbnail, and optionally price, platform icons, and metascore when an API key is set.
 
 **Use cases:** Discover new games, find specific titles, browse a genre.
 
-**Troubleshooting:** "query required for search" — you forgot the `query` parameter.
+**Troubleshooting:** "query required for search" - you forgot the `query` parameter.
 
 ---
 
@@ -96,16 +96,16 @@ http://127.0.0.1:11020/.well-known/mcp/manifest.json
 **Prefab:** `show_player_count_card(app_id=440)`
 
 **Popular app IDs for quick checks:**
-- 440 — Team Fortress 2
-- 570 — Dota 2
-- 730 — Counter-Strike 2
-- 1172470 — Apex Legends
-- 271590 — GTA V
-- 578080 — PUBG
-- 1091500 — Cyberpunk 2077
-- 252490 — Rust
+- 440 - Team Fortress 2
+- 570 - Dota 2
+- 730 - Counter-Strike 2
+- 1172470 - Apex Legends
+- 271590 - GTA V
+- 578080 - PUBG
+- 1091500 - Cyberpunk 2077
+- 252490 - Rust
 
-**How it works:** `ISteamUserStats/GetNumberOfCurrentPlayers` returns the concurrent player count. This is public — no API key needed.
+**How it works:** `ISteamUserStats/GetNumberOfCurrentPlayers` returns the concurrent player count. This is public - no API key needed.
 
 **Troubleshooting:** Returns 0 or very low count for apps that don't report player data (some single-player games, unreleased titles).
 
@@ -126,7 +126,7 @@ http://127.0.0.1:11020/.well-known/mcp/manifest.json
 ```json
 {
   "success": true,
-  "message": "App details for 570: Dota 2 — ...",
+  "message": "App details for 570: Dota 2 - ...",
   "data": {
     "name": "Dota 2",
     "steam_appid": 570,
@@ -195,7 +195,7 @@ http://127.0.0.1:11020/.well-known/mcp/manifest.json
 
 **Use cases:** Audit your library, find games you haven't played, compare libraries with friends.
 
-**Troubleshooting:** "Empty library" — your profile is likely private. Set it to public in Steam privacy settings. Also verify `STEAM_ID` is correct.
+**Troubleshooting:** "Empty library" - your profile is likely private. Set it to public in Steam privacy settings. Also verify `STEAM_ID` is correct.
 
 ---
 
@@ -270,7 +270,7 @@ http://127.0.0.1:11020/.well-known/mcp/manifest.json
 
 **Use cases:** Track completion progress, find next achievements to hunt, compare with friends.
 
-**Troubleshooting:** "steamid and app_id required" — ensure your `STEAM_ID` is set in env and the profile is public.
+**Troubleshooting:** "steamid and app_id required" - ensure your `STEAM_ID` is set in env and the profile is public.
 
 ---
 
@@ -302,7 +302,7 @@ http://127.0.0.1:11020/.well-known/mcp/manifest.json
 }
 ```
 
-**How it works:** `ISteamUserStats/GetGlobalAchievementPercentagesForApp` is public — no API key needed.
+**How it works:** `ISteamUserStats/GetGlobalAchievementPercentagesForApp` is public - no API key needed.
 
 **Use cases:** Find rare achievements to hunt, gauge game difficulty, see how many players completed the game.
 
@@ -587,9 +587,9 @@ Returns `{"success": true, "data": {"steamid": "76561197960287930", "message": "
 **MCP Resources:** `resource://steam/capabilities` and `resource://steam/quickstart` provide machine-readable reference.
 
 **MCP Prompts:**
-- `steam_library_review(app_id=440)` — Review a game using library + stats tools
-- `steam_store_search(default_query="indie")` — Search store + get player counts
-- `steam_workshop_browse(app_id=440)` — Browse Workshop with popularity sorting
+- `steam_library_review(app_id=440)` - Review a game using library + stats tools
+- `steam_store_search(default_query="indie")` - Search store + get player counts
+- `steam_workshop_browse(app_id=440)` - Browse Workshop with popularity sorting
 
 ---
 
@@ -599,44 +599,44 @@ Returns `{"success": true, "data": {"steamid": "76561197960287930", "message": "
 
 **Prerequisites:** `STEAM_APP_ID`, `STEAM_DEPOT_ID`, `STEAM_USERNAME`, `STEAMCMD_PATH` set. Optional: `STEAMCMD_PASSWORD`, `STEAM_CONTENT_ROOT`.
 
-**Step 1 — Check readiness:**
+**Step 1 - Check readiness:**
 ```json
 {"operation": "status"}
 ```
 
-**Step 2 — Review release checklist:**
+**Step 2 - Review release checklist:**
 ```json
 {"operation": "checklist"}
 ```
 
-**Step 3 — Pricing guidance:**
+**Step 3 - Pricing guidance:**
 ```json
 {"operation": "monetization"}
 ```
 
-**Step 4 — Validate build folder:**
+**Step 4 - Validate build folder:**
 ```json
-{"operation": "validate_build", "content_root": "C:/builds/my-game/win"}
+{"operation": "validate_build", "build_dir": "C:/builds/my-game/win"}
 ```
 
-**Step 5 — Generate VDF files:**
+**Step 5 - Generate VDF files:**
 ```json
-{"operation": "generate_vdf", "content_root": "C:/builds/my-game/win", "branch": "beta", "desc": "Beta build v0.3.1"}
+{"operation": "generate_vdf", "build_dir": "C:/builds/my-game/win", "branch": "beta"}
 ```
 
-**Step 6 — Upload (dry run first!):**
+**Step 6 - Upload (dry run first!):**
 ```json
-{"operation": "upload_prerelease", "content_root": "C:/builds/my-game/win", "dry_run": true}
+{"operation": "upload_prerelease", "build_dir": "C:/builds/my-game/win", "dry_run": true}
 ```
 
-**Step 7 — Upload for real:**
+**Step 7 - Upload for real:**
 ```json
-{"operation": "upload_prerelease", "content_root": "C:/builds/my-game/win", "dry_run": false}
+{"operation": "upload_prerelease", "build_dir": "C:/builds/my-game/win", "dry_run": false}
 ```
 
-**Step 8 — Upload to live (default branch):**
+**Step 8 - Upload to live (default branch):**
 ```json
-{"operation": "upload_release", "content_root": "C:/builds/my-game/win", "dry_run": false}
+{"operation": "upload_release", "build_dir": "C:/builds/my-game/win", "dry_run": false}
 ```
 
 **How it works:** `steam_publish` wraps the SteamPipe workflow: validate content → generate depot/app build VDFs → invoke `steamcmd` for upload. All upload operations default to `dry_run=true` for safety.
@@ -644,9 +644,9 @@ Returns `{"success": true, "data": {"steamid": "76561197960287930", "message": "
 **Cross-repo integration:** godot-mcp can call `steam_publish` directly to ship Godot games to Steam. Builds are staged in `FLEET_EXCHANGE_ROOT` for cross-repo handoff.
 
 **Troubleshooting:**
-- "STEAMCMD_PATH not set" — steamcmd.exe not found. Install from https://developer.valvesoftware.com/wiki/SteamCMD
-- "STEAM_APP_ID not configured" — set your game's App ID from Steamworks partner dashboard
-- Upload fails — check `STEAM_USERNAME` and `STEAMCMD_PASSWORD`; you may need an SSFN guard code
+- "STEAMCMD_PATH not set" - steamcmd.exe not found. Install from https://developer.valvesoftware.com/wiki/SteamCMD
+- "STEAM_APP_ID not configured" - set your game's App ID from Steamworks partner dashboard
+- Upload fails - check `STEAM_USERNAME` and `STEAMCMD_PASSWORD`; you may need an SSFN guard code
 
 ---
 
@@ -654,8 +654,8 @@ Returns `{"success": true, "data": {"steamid": "76561197960287930", "message": "
 
 **Resource URIs** provide static reference data without making API calls:
 
-- **`resource://steam/capabilities`** — Full tool list, transport modes, auth requirements
-- **`resource://steam/quickstart`** — Step-by-step getting started guide
+- **`resource://steam/capabilities`** - Full tool list, transport modes, auth requirements
+- **`resource://steam/quickstart`** - Step-by-step getting started guide
 
 Use `resources/list` and `resources/read` MCP protocol methods to access these. The web dashboard also serves them via the REST API.
 
@@ -756,7 +756,7 @@ via `steam_system`. The status response confirms which environment variables are
 Godot game builder calls `steam_publish` to ship games to Steam:
 ```python
 # In godot-mcp context, after building the game:
-steam_publish(operation="upload_prerelease", content_root="C:/exchange/godot-mcp/my-game/win", dry_run=False)
+steam_publish(operation="upload_prerelease", build_dir="C:/exchange/godot-mcp/my-game/win", dry_run=False)
 ```
 
 ### Fleet Exchange
@@ -876,21 +876,21 @@ checklist = steam_publish(operation="checklist")
 monetization = steam_publish(operation="monetization")
 
 # 2. Build validation
-validation = steam_publish(operation="validate_build", content_root="C:/builds/my-game")
+validation = steam_publish(operation="validate_build", build_dir="C:/builds/my-game")
 
 # 3. Dry-run VDF generation
-vdf_dry = steam_publish(operation="generate_vdf", content_root="C:/builds/my-game", branch="beta", desc="Test build")
+vdf_dry = steam_publish(operation="generate_vdf", build_dir="C:/builds/my-game", branch="beta")
 
 # 4. Dry-run upload
-upload_dry = steam_publish(operation="upload_prerelease", content_root="C:/builds/my-game", dry_run=true)
+upload_dry = steam_publish(operation="upload_prerelease", build_dir="C:/builds/my-game", dry_run=true)
 
 # 5. If all passes, do the real upload
-upload_real = steam_publish(operation="upload_prerelease", content_root="C:/builds/my-game", dry_run=false)
+upload_real = steam_publish(operation="upload_prerelease", build_dir="C:/builds/my-game", dry_run=false)
 
 # 6. For release:
-release_dry = steam_publish(operation="upload_release", content_root="C:/builds/my-game", dry_run=true)
+release_dry = steam_publish(operation="upload_release", build_dir="C:/builds/my-game", dry_run=true)
 # ... review, then:
-release_real = steam_publish(operation="upload_release", content_root="C:/builds/my-game", dry_run=false)
+release_real = steam_publish(operation="upload_release", build_dir="C:/builds/my-game", dry_run=false)
 ```
 
 ## Understanding Steam Data Types
@@ -909,23 +909,23 @@ Always use SteamID64 when calling `steam_profile`, `steam_library`, or `steam_st
 
 ### Playtime Fields
 
-- **`playtime_forever`** — Total minutes played since the game was added to the library
-- **`playtime_2weeks`** — Minutes played in the last 2 weeks (only on `recent` operation)
+- **`playtime_forever`** - Total minutes played since the game was added to the library
+- **`playtime_2weeks`** - Minutes played in the last 2 weeks (only on `recent` operation)
 - **Conversion**: Divide by 60 for hours. A value of 0 for `playtime_forever` means the game was added but never launched.
 
 ### Achievement Status
 
-- `achieved: 1` — Unlocked
-- `achieved: 0` — Locked
-- `unlocktime: 0` — Never unlocked (if achieved=0) or unlock time unknown (rare)
-- `unlocktime: <timestamp>` — Unix timestamp of when the achievement was earned
+- `achieved: 1` - Unlocked
+- `achieved: 0` - Locked
+- `unlocktime: 0` - Never unlocked (if achieved=0) or unlock time unknown (rare)
+- `unlocktime: <timestamp>` - Unix timestamp of when the achievement was earned
 
 ### Store Price Fields
 
-- `price_overview.initial` — Original price (before discount)
-- `price_overview.final` — Current price (after discount)
-- `price_overview.discount_percent` — Discount percentage (0 = no discount)
-- `price_overview.currency` — ISO currency code (USD, EUR, GBP, etc.)
+- `price_overview.initial` - Original price (before discount)
+- `price_overview.final` - Current price (after discount)
+- `price_overview.discount_percent` - Discount percentage (0 = no discount)
+- `price_overview.currency` - ISO currency code (USD, EUR, GBP, etc.)
 - Prices are in the smallest currency unit (cents for USD/EUR)
 
 ### Player Count Accuracy
@@ -933,7 +933,7 @@ Always use SteamID64 when calling `steam_profile`, `steam_library`, or `steam_st
 The `players` operation returns the current concurrent player count as reported by Steam. This number:
 - Updates approximately every 5 minutes
 - May not include players in offline mode
-- Is approximate — Valve doesn't guarantee accuracy
+- Is approximate - Valve doesn't guarantee accuracy
 - Returns 0 for apps that don't support the stat (some single-player games)
 
 ## MCP Protocol Usage
@@ -972,7 +972,7 @@ Returns JSON with server name, version, transport types, tool listing, and auth 
 Steam does not publish official rate limits, but community experience suggests:
 
 - **Store API:** ~200 requests per 5 minutes per IP
-- **Player Service:** More restrictive — batch queries with `summaries`
+- **Player Service:** More restrictive - batch queries with `summaries`
 - **ISteamUserStats:** Generally generous for public endpoints
 - **Workshop:** Similar to store API limits
 
@@ -1001,8 +1001,8 @@ Even with a public profile:
 ### Store vs Library Data
 
 There are two distinct app data sources:
-- **Store API** (`steam_library(operation="details")`): Commercial metadata — price, description, genres, platforms, age ratings
-- **Player Service** (`steam_library(operation="owned")`): Personal data — playtime, achievement count, last played
+- **Store API** (`steam_library(operation="details")`): Commercial metadata - price, description, genres, platforms, age ratings
+- **Player Service** (`steam_library(operation="owned")`): Personal data - playtime, achievement count, last played
 
 They serve different purposes and return different fields. Use `details` for research, `owned` for personal library queries.
 
@@ -1013,7 +1013,7 @@ They serve different purposes and return different fields. Use `details` for res
 1. Download steamcmd from https://developer.valvesoftware.com/wiki/SteamCMD
 2. Extract to a folder (e.g., `C:\steamcmd\`)
 3. Set `STEAMCMD_PATH=C:\steamcmd\steamcmd.exe`
-4. First run: `steamcmd.exe` — it will self-update
+4. First run: `steamcmd.exe` - it will self-update
 
 ### SSFN Authentication
 
@@ -1026,15 +1026,15 @@ This avoids the need to store your password in `STEAMCMD_PASSWORD`.
 
 ### Depot vs App Build VDFs
 
-- **`app_build.vdf`** — Defines which depots are included in the build, build description, and target branch
-- **`depot_build.vdf`** — Defines the file mapping for a specific depot (ContentRoot, FileMapping, FileExclusion)
+- **`app_build.vdf`** - Defines which depots are included in the build, build description, and target branch
+- **`depot_build.vdf`** - Defines the file mapping for a specific depot (ContentRoot, FileMapping, FileExclusion)
 
 The `generate_vdf` operation creates both files. You can manually edit them before upload for custom file mappings.
 
 ### Build Branches
 
-- **`default`** — The live/public branch that all users see
-- **`beta`** — An opt-in beta branch (password-protected or open)
+- **`default`** - The live/public branch that all users see
+- **`beta`** - An opt-in beta branch (password-protected or open)
 - Custom branch names can be created in the Steamworks partner dashboard
 
 Always upload to `beta` first, test, then promote to `default` for release.
@@ -1104,7 +1104,7 @@ The React dashboard at `http://localhost:11021` includes:
 When godot-mcp ships a game to Steam:
 
 1. godot-mcp exports the game build to `FLEET_EXCHANGE_ROOT/godot-mcp/<game>/win/`
-2. godot-mcp calls `steam_publish(operation="upload_prerelease", content_root="<exchange_path>")`
+2. godot-mcp calls `steam_publish(operation="upload_prerelease", build_dir="<exchange_path>")`
 3. steam-mcp validates the build, generates VDFs, and invokes steamcmd
 4. Results are returned to godot-mcp for display
 
@@ -1128,7 +1128,7 @@ The `/api/status` endpoint is designed for fleet health monitoring. Use `meta-mc
 | **Vanity URL** | Custom Steam community URL (e.g., steamcommunity.com/id/gaben) |
 | **Depot** | A logical grouping of game files within a Steam app |
 | **SteamPipe** | Valve's content delivery system for game builds |
-| **VDF** | Valve Data Format — key-value config files for SteamPipe |
+| **VDF** | Valve Data Format - key-value config files for SteamPipe |
 | **SteamCMD** | Command-line Steam client for dedicated servers and publishing |
 | **SSFN** | Steam Guard sentry file for passwordless authentication |
 | **ISteamUser** | Steam Web API interface for user/profile data |
