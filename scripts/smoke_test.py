@@ -1,7 +1,6 @@
 """Quick smoke test using ASGI transport."""
 
 import asyncio
-import json
 import sys
 
 sys.path.insert(0, "src")
@@ -31,7 +30,7 @@ async def main():
 
         r = await client.get("/api/tools")
         data = r.json()
-        print(f'\n=== /api/tools ({len(data["tools"])} tools) ===')
+        print(f"\n=== /api/tools ({len(data['tools'])} tools) ===")
         for t in data["tools"]:
             print(f"  - {t['name']}")
 
@@ -40,7 +39,7 @@ async def main():
             json={"arguments": {"operation": "details", "app_id": 440, "country": "US"}},
         )
         data = unwrap(r.json())
-        print(f"\n=== steam_library details(440) ===")
+        print("\n=== steam_library details(440) ===")
         print(f"App: {data.get('name', '?')} (free: {data.get('is_free')})")
 
         r = await client.post(
@@ -48,7 +47,7 @@ async def main():
             json={"arguments": {"operation": "players", "app_id": 440}},
         )
         data = unwrap(r.json())
-        print(f"\n=== steam_stats players(440) ===")
+        print("\n=== steam_stats players(440) ===")
         print(f"Players: {data['player_count']}")
 
         r = await client.post(
@@ -56,7 +55,7 @@ async def main():
             json={"arguments": {"operation": "news", "app_id": 440, "count": 3}},
         )
         data = unwrap(r.json())
-        print(f"\n=== steam_store news(440) ===")
+        print("\n=== steam_store news(440) ===")
         print(f"News items: {len(data.get('newsitems', []))}")
 
         r = await client.post(
@@ -64,7 +63,7 @@ async def main():
             json={"arguments": {"operation": "search", "query": "Godot", "count": 3}},
         )
         data = unwrap(r.json())
-        print(f"\n=== steam_store search(Godot) ===")
+        print("\n=== steam_store search(Godot) ===")
         for item in data.get("results", [])[:3]:
             print(f"  - {item.get('name')} ({item.get('appid')})")
 

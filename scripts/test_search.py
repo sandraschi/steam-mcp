@@ -1,6 +1,8 @@
 """Test Steam store suggest HTML parsing."""
-import httpx
+
 from html.parser import HTMLParser
+
+import httpx
 
 
 class Parser(HTMLParser):
@@ -38,4 +40,4 @@ if r.status_code == 200:
     p.feed(r.text)
     print(f"Parsed {len(p.results)} results:")
     for res in p.results[:5]:
-        print(f'  - {res["name"]} (appid: {res["appid"]})')
+        print(f"  - {res['name']} (appid: {res['appid']})")

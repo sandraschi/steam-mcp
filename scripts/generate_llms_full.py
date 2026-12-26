@@ -3,7 +3,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -25,7 +25,7 @@ def main() -> None:
         "# steam-mcp — full LLM corpus",
         "> Auto-generated. Run: uv run python scripts/generate_llms_full.py",
         "",
-        f"Generated: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}",
+        f"Generated: {datetime.now(UTC).strftime('%Y-%m-%d %H:%M:%S UTC')}",
         "",
     ]
     for title, path in SECTIONS:
@@ -38,7 +38,7 @@ def main() -> None:
             lines.append(f"(missing: {path})")
         lines.append("```")
         lines.append("")
-    OUT.write_text("\n".join(lines), encoding="utf-8")
+    OUT.write_text("\n".join(lines).replace(chr(0x2014), "-"), encoding="utf-8", newline="\n")
     print(f"Wrote {OUT} ({OUT.stat().st_size // 1024} KB)")
 
 

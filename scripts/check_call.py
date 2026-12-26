@@ -1,9 +1,10 @@
-import asyncio, sys
+import asyncio
+import sys
 
 sys.path.insert(0, ".")
 
-from steam_mcp.mcp.registry import mcp
 from steam_mcp.mcp import tools  # noqa: F401
+from steam_mcp.mcp.registry import mcp
 
 
 async def main():
