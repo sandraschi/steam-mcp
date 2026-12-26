@@ -2,7 +2,7 @@
   <img src="https://img.shields.io/badge/python-3.12+-blue?logo=python" alt="Python">
   <img src="https://img.shields.io/badge/fastmcp-3.2+-purple" alt="FastMCP">
   <img src="https://img.shields.io/badge/license-MIT-green" alt="License">
-  <img src="https://img.shields.io/badge/version-0.3.2-blue" alt="Version">
+  <img src="https://img.shields.io/badge/version-0.3.3-blue" alt="Version">
 </p>
 
 <p align="center">
@@ -17,16 +17,25 @@ FastMCP 3.2 portmanteau server for Valve Steam — profile, library, stats, stor
 
 ## Quick Install
 
+**Desktop app (Windows):** download `steam-mcp-0.3.3-setup.exe` from the
+[latest release](https://github.com/sandraschi/steam-mcp/releases/latest) and run it. The installer is not signed, so
+Windows SmartScreen warns about it: choose **More info > Run anyway**. The app brings its own backend (port 11338), so
+Python is not needed.
+
+**Claude Desktop:** download `steam-mcp-0.3.3.mcpb` from the same page and open it with Claude Desktop. It needs
+[uv](https://docs.astral.sh/uv/).
+
+Store search, news and player counts work without a key. Profile, library and Workshop need a Steam Web API key from
+[steamcommunity.com/dev/apikey](https://steamcommunity.com/dev/apikey). The Claude Desktop bundle asks for it. For the
+desktop app set it once as a user environment variable and restart the app:
+
 ```powershell
-git clone https://github.com/sandraschi/steam-mcp.git
-cd steam-mcp
-uv sync
-$env:STEAM_API_KEY = "your-key"   # steamcommunity.com/dev/apikey
-$env:STEAM_ID = "7656119xxxxxxxxxx"
-just serve              # backend :11020
+setx STEAM_API_KEY "your-key"
+setx STEAM_ID "7656119xxxxxxxxxx"
 ```
 
-MCP HTTP: `http://localhost:11020/mcp` — add to Claude Desktop config:
+To run it from source, see [Development](docs/DEVELOPMENT.md#run-from-source). A source checkout serves MCP over HTTP at
+`http://localhost:11020/mcp` and can be added to the Claude Desktop config like this:
 
 ```json
 {
@@ -73,7 +82,8 @@ See [godot-mcp Ship to Steam](https://github.com/sandraschi/godot-mcp/blob/main/
 
 ## Requirements
 
-- Python 3.12+ and [uv](https://docs.astral.sh/uv/)
+- Desktop app: Windows 10 or 11 with the WebView2 runtime (part of Windows 11 and of Microsoft Edge)
+- From source or as a Claude Desktop bundle: Python 3.12+ and [uv](https://docs.astral.sh/uv/)
 - Steam Web API key for profile/library/workshop tools
 - SteamCMD for publishing operations (optional)
 

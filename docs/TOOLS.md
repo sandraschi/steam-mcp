@@ -110,10 +110,10 @@ Steamworks publishing pipeline.
 | `checklist` | — | None | Readiness checklist |
 | `monetization` | — | None | Monetization guide |
 | `validate_build` | `build_dir` | None | Build directory validation |
-| `generate_vdf` | `app_id`, `depot_id` | None | SteamPipe VDF generation |
+| `generate_vdf` | `app_id`, `depot_id`, `build_dir`, `branch` | None | SteamPipe VDF generation |
 | `upload_build` | `app_id`, `depot_id`, `build_dir`, `branch`, `dry_run` | None | Build upload (dry-run by default) |
-| `upload_prerelease` | `app_id`, `depot_id`, `build_dir`, `branch`, `dry_run` | None | Prerelease upload |
-| `upload_release` | `app_id`, `depot_id`, `build_dir`, `branch`, `dry_run` | None | Release upload to public branch |
+| `upload_prerelease` | `app_id`, `depot_id`, `build_dir`, `dry_run` | None | Upload to the `beta` branch |
+| `upload_release` | `app_id`, `depot_id`, `build_dir`, `dry_run` | None | Upload to the `default` (public) branch |
 
 All upload operations default to `dry_run=true`. Set `dry_run=false` to execute.
 

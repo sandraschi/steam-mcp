@@ -26,6 +26,29 @@ cd steam-mcp
 uv sync --extra dev --extra test
 ```
 
+## Run from source
+
+```powershell
+git clone https://github.com/sandraschi/steam-mcp.git
+cd steam-mcp
+uv sync
+$env:STEAM_API_KEY = "your-key"   # steamcommunity.com/dev/apikey
+$env:STEAM_ID = "7656119xxxxxxxxxx"
+just serve              # backend :11020
+```
+
+## Installer and bundle
+
+```powershell
+uv sync --all-extras --all-groups
+powershell.exe -NoProfile -File native/build.ps1   # dist/steam-mcp-<version>-setup.exe
+just mcpb-pack                                     # dist/steam-mcp-v<version>.mcpb
+just cua-nsis-test                                 # installs, tests and removes the installer; needs the screen
+```
+
+The installed app uses backend port 11338 (`BACKEND_PORT` in `native/src/backend.rs`, `$OperatorPort` in
+`native/build.ps1`, the CSP in `native/tauri.conf.json`, `scripts/cua-nsis-config.json`). Change all four together.
+
 ## Common Tasks
 
 ```powershell

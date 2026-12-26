@@ -21,9 +21,16 @@
 | `STEAM_USERNAME` | — | Steam partner login for steamcmd uploads |
 | `STEAMCMD_PASSWORD` | — | Optional; omit for Steam Guard interactive login |
 | `FLEET_EXCHANGE_ROOT` | — | Local path for staged build artifacts |
+| `STEAM_BUILD_ID` | `1` | Build number in the generated VDF description |
+| `STEAM_BRANCH` | `beta` | Branch when a publish call names none |
+| `STEAM_CONTENT_ROOT` | - | Folder with the build to upload |
+| `OPENAI_API_KEY` | - | Key for `AI_PROVIDER=openai` |
 | `STEAM_MCP_URL` | — | Used by godot-mcp to find this server (default `http://127.0.0.1:11020`) |
 
 ## Setting Variables
+
+The server reads environment variables only; it does not load a `.env` file. `.env.example` lists them all.
+For the installed desktop app use user variables (`setx STEAM_API_KEY "your-key"`) and restart the app.
 
 In `claude_desktop_config.json`:
 
