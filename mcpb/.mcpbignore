@@ -1,13 +1,27 @@
-native/
-webapp/
-web_sota/
-node_modules/
+# Logic/Dev bloat
 .venv/
-target/
-dist/
-htmlcov/
+node_modules/
 __pycache__/
-*.pyc
-.git/
+.ruff_cache/
+.pytest_cache/
+tests/
+webapp/
+native/
+dist/
 build/
+*.egg-info/
+
+# Discovery & fleet metadata (repo-only)
+glama.json
+llms.txt
+llms-full.txt
+mcpb.json
+.git/
+.github/
+.vscode/
+.cursor/
+
+# Build artifacts
 *.mcpb
+*.exe
+uv.lock
