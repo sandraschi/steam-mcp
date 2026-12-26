@@ -4,43 +4,23 @@
   "operator_exe": "steam-mcp-native.exe",
   "backend_process_names": [
     "steam-mcp-native",
-    "steam-mcp-native-backend"
+    "steam-mcp-backend"
   ],
-  "backend_port": 11020,
-  "health_path": "/api/v1/health",
+  "backend_port": 11338,
+  "health_path": "/health",
   "diagnostics_path": "/api/v1/diagnostics",
-  "feature_smoke_path": "/api/v1/diagnostics",
+  "feature_smoke_path": "/api/status",
   "window_title_re": "Steam MCP",
   "nsis_glob": "native/target/release/bundle/nsis/Steam MCP_*_x64-setup.exe",
+  "bridge_ok_text": "Connected",
   "uninstall_registry_filter": "*Steam MCP*",
-  "nav_routes": [
-    [
-      "Dashboard",
-      "Dashboard"
-    ],
-    [
-      "Chat",
-      "Chat"
-    ],
-    [
-      "Games",
-      "Games"
-    ],
-    [
-      "Profile",
-      "Profile"
-    ],
-    [
-      "Logs",
-      "Logs"
-    ],
-    [
-      "Settings",
-      "Settings"
-    ],
-    [
-      "Help",
-      "Help"
-    ]
+  "nav_must_include": [
+    "Dashboard",
+    "Chat",
+    "Games",
+    "Profile",
+    "Logs",
+    "Settings",
+    "Help"
   ]
 }
