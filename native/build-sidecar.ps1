@@ -10,19 +10,14 @@ Write-Host "=== steam-mcp sidecar build ===" -ForegroundColor Cyan
 
 Push-Location $Root
 try {
-    $pi = uv run pyinstaller --version 2>&1
-    if ($LASTEXITCODE -ne 0) {
-        Write-Host "-> Installing PyInstaller..." -ForegroundColor Yellow
-        uv pip install pyinstaller
-    } else {
-        Write-Host "-> PyInstaller: $pi" -ForegroundColor Gray
-    }
+    $pyinstaller = "$Root\.venv\Scripts\pyinstaller.exe"
+    if (-not (Test-Path $pyinstaller)) { throw "PyInstaller not found at $pyinstaller - run 'uv sync --all-extras --all-groups'" }
 
     Remove-Item -Recurse -Force "$Root\build\steam-mcp-backend" -ErrorAction SilentlyContinue
     Remove-Item -Force "$Root\dist\steam-mcp-backend.exe" -ErrorAction SilentlyContinue
 
     Write-Host "-> Running PyInstaller..." -ForegroundColor Yellow
-    uv run pyinstaller steam-mcp-backend.spec --clean --noconfirm
+    & $pyinstaller steam-mcp-backend.spec --clean --noconfirm
     if ($LASTEXITCODE -ne 0) { throw "PyInstaller failed (exit $LASTEXITCODE)" }
 
     $triple = "x86_64-pc-windows-msvc"

@@ -1,6 +1,7 @@
 # Steam-MCP Native Shell (Tauri 2)
 
-Desktop wrapper around the Vite dashboard and Python backend sidecar (port **11020**).
+Desktop wrapper around the Vite dashboard and Python backend sidecar. The installed app uses port **11338**; the dev stack
+stays on 11020/11021.
 
 ## Prerequisites
 

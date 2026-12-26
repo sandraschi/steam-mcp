@@ -1,4 +1,6 @@
 $ErrorActionPreference = "Stop"
+# The installed app's own backend port (WEBAPP_PORTS.md). Same value as BACKEND_PORT in src/backend.rs.
+$OperatorPort = 11338
 $Root = Split-Path -Parent $PSScriptRoot
 $RepoName = Split-Path -Leaf $Root
 $Triple = "x86_64-pc-windows-msvc"
@@ -15,7 +17,8 @@ foreach ($dir in $frontendDirs) {
     if (Test-Path "$frontend\package.json") {
         Write-Host "-> [1/4] Building frontend ($dir)..." -ForegroundColor Yellow
         Push-Location $frontend
-        npm install --silent 2>$null
+        npm ci --silent
+        if ($LASTEXITCODE -ne 0) { throw "npm ci failed" }
 
         Write-Host "  tsc --noEmit..." -ForegroundColor Gray
         $tscOut = npx tsc --noEmit 2>&1
@@ -26,6 +29,8 @@ foreach ($dir in $frontendDirs) {
             throw "TypeScript compilation failed - fix all errors before building NSIS installer"
         }
 
+        # The window has no dev proxy, so the backend address is built in.
+        $env:VITE_API_BASE = "http://127.0.0.1:$OperatorPort"
         npm run build
         if ($LASTEXITCODE -ne 0) { throw "Frontend build failed" }
         Pop-Location
@@ -52,7 +57,9 @@ if (Test-Path $specFile) {
             Write-Host "  Patched fastmcp metadata fallback" -ForegroundColor Yellow
         }
     }
-    uv run pyinstaller "$specFile" --clean --noconfirm
+    $pyinstaller = "$Root\.venv\Scripts\pyinstaller.exe"
+    if (-not (Test-Path $pyinstaller)) { throw "PyInstaller not found at $pyinstaller - run 'uv sync --all-extras --all-groups'" }
+    & $pyinstaller "$specFile" --clean --noconfirm
     if ($LASTEXITCODE -ne 0) { throw "PyInstaller failed with exit code $LASTEXITCODE" }
     Pop-Location
 } else {
@@ -69,30 +76,39 @@ if ($sizeMB -lt 5) {
 }
 Write-Host "  Backend exe: $sizeMB MB"
 
-# Bundle .env into installer if it exists (survives reinstall, no manual copy needed)
-$envSrc = "$Root\.env"
-if (Test-Path $envSrc) {
-    Copy-Item $envSrc "$ResourceDir\.env" -Force
-    Write-Host "  Bundled .env ($((Get-Item $envSrc).Length) bytes)" -ForegroundColor Green
-} else {
-    Write-Host "  WARNING: No .env at repo root - create one from .env.example for credentials" -ForegroundColor DarkYellow
-    Set-Content -Path "$ResourceDir\.env" -Value "# Empty - configure via Settings page" -Encoding utf8
-}
+# Only the example is bundled. The real .env holds the developer's own keys.
+Remove-Item "$ResourceDir\.env" -Force -ErrorAction SilentlyContinue
+$envExample = "$Root\.env.example"
+if (-not (Test-Path $envExample)) { throw ".env.example not found at $envExample" }
+Copy-Item $envExample "$ResourceDir\.env.example" -Force
+Write-Host "  Bundled .env.example" -ForegroundColor Green
 
-Write-Host "  Smoke-testing frozen binary..." -ForegroundColor Yellow
-$testPort = 11999
-$oldPort = $env:MCP_PORT; $oldHost = $env:MCP_HOST
-$env:MCP_PORT = "$testPort"; $env:MCP_HOST = "127.0.0.1"
-$testProc = Start-Process -FilePath $src -NoNewWindow -PassThru -RedirectStandardError "$Root\dist\pyi-crash.log"
-Start-Sleep -Seconds 5
-$env:MCP_PORT = $oldPort; $env:MCP_HOST = $oldHost
-if ($testProc.HasExited) {
-    $crash = Get-Content "$Root\dist\pyi-crash.log" -Raw
-    throw "Frozen binary crashed on launch (exit $($testProc.ExitCode)):`n$crash"
+$probe = [System.Net.Sockets.TcpListener]::new([System.Net.IPAddress]::Loopback, 0)
+$probe.Start(); $testPort = $probe.LocalEndpoint.Port; $probe.Stop()
+Write-Host "  Smoke-testing frozen binary on port $testPort..." -ForegroundColor Yellow
+$smokeLog = "$Root\dist\smoke-stderr.log"
+$env:STEAM_TAURI = "1"
+$testProc = Start-Process -FilePath $src -ArgumentList @("--http", "--port", "$testPort", "--host", "127.0.0.1") -WindowStyle Hidden -PassThru -RedirectStandardError $smokeLog
+Remove-Item Env:\STEAM_TAURI
+$passed = @()
+try {
+    foreach ($path in @("/health", "/api/status")) {
+        for ($i = 0; $i -lt 120 -and -not $testProc.HasExited; $i++) {
+            try {
+                $r = Invoke-WebRequest "http://127.0.0.1:$testPort$path" -UseBasicParsing -TimeoutSec 10
+                if ($r.StatusCode -eq 200) { $null = $r.Content | ConvertFrom-Json; $passed += $path; break }
+            } catch { Start-Sleep -Milliseconds 500 }
+        }
+    }
+} finally {
+    # /T: a onefile exe is a launcher plus the real server
+    if (-not $testProc.HasExited) { & taskkill.exe /F /T /PID $testProc.Id 2>&1 | Out-Null }
 }
-$testProc.Kill(); $testProc.Dispose()
-Remove-Item "$Root\dist\pyi-crash.log" -Force -ErrorAction SilentlyContinue
-Write-Host "  Frozen binary smoke test PASSED" -ForegroundColor Green
+if ($passed.Count -ne 2) {
+    throw "Frozen binary did not answer all smoke routes on port $testPort (passed: $passed):`n$(Get-Content $smokeLog -Raw)"
+}
+Remove-Item $smokeLog -Force -ErrorAction SilentlyContinue
+Write-Host "  Frozen binary smoke test PASSED ($($passed -join ', ') returned 200)" -ForegroundColor Green
 
 Copy-Item $src "$ResourceDir\${RepoName}-backend.exe" -Force
 Copy-Item $src "$DevDir\${RepoName}-backend-$Triple.exe" -Force
@@ -109,10 +125,14 @@ Pop-Location
 $distDir = Join-Path $Root "dist"
 New-Item -ItemType Directory -Force -Path $distDir | Out-Null
 $nsisDir = "$PSScriptRoot\target\release\bundle\nsis"
-if (Test-Path $nsisDir) { Copy-Item "$nsisDir\*-setup.exe" "$distDir\" -Force }
+$version = (Get-Content "$PSScriptRoot\tauri.conf.json" -Raw | ConvertFrom-Json).version
+$built = @(Get-ChildItem "$nsisDir\*_${version}_x64-setup.exe")
+if ($built.Count -ne 1) { throw "Expected one installer for $version in $nsisDir, found $($built.Count)" }
+$installer = "$distDir\$RepoName-$version-setup.exe"
+Copy-Item $built[0].FullName $installer -Force
 $strayExe = "$PSScriptRoot\target\release\steam-mcp-backend.exe"
 if (Test-Path $strayExe) { Remove-Item $strayExe -Force; Write-Host "  Cleaned stray: $strayExe" -ForegroundColor DarkGray }
 
 Write-Host "=== Build complete ===" -ForegroundColor Green
-Write-Host "Ship: $nsisDir\*.exe"
+Write-Host "Ship: $installer"
 

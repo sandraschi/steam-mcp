@@ -2,7 +2,6 @@ use std::fs;
 use std::net::{SocketAddr, TcpStream};
 use std::path::PathBuf;
 use std::process::{Child, Command, Stdio};
-use std::str::FromStr;
 use std::sync::Mutex;
 use std::thread;
 use std::time::Duration;
@@ -12,6 +11,8 @@ use tauri::{AppHandle, Emitter, Manager};
 pub struct BackendProcess(pub Mutex<Option<Child>>);
 
 const BACKEND_NAME: &str = "steam-mcp-backend.exe";
+/// The installed app's own port. The dev stack uses 11020/11021.
+const BACKEND_PORT: u16 = 11338;
 
 fn dev_backend_path() -> Option<PathBuf> {
     if !cfg!(debug_assertions) { return None; }
@@ -114,34 +115,47 @@ pub fn spawn_backend(app: AppHandle, state: &BackendProcess) -> Result<String, S
     let path = materialize_backend(&app)?;
     stop_leftover_backend(&path);
 
-    let addr = SocketAddr::from_str("127.0.0.1:11020").unwrap();
+    let addr = SocketAddr::from(([127, 0, 0, 1], BACKEND_PORT));
     // The check below only sees that something answers on the port, so another server
     // there would pass for this app's backend.
     if TcpStream::connect_timeout(&addr, Duration::from_millis(500)).is_ok() {
-        let msg = "Port 11020 is in use by another program".to_string();
+        let msg = format!("Port {BACKEND_PORT} is in use by another program");
         log_line(&app, &msg);
         return Err(msg);
     }
 
     let mut cmd = Command::new(&path);
-    cmd.args(["--http", "--port", "11020", "--host", "127.0.0.1"])
+    cmd.args(["--http", "--port", &BACKEND_PORT.to_string(), "--host", "127.0.0.1"])
+        .env("BACKEND_PORT", BACKEND_PORT.to_string())
         .env("STEAM_TAURI", "1")
         .stdout(Stdio::null())
         .stderr(Stdio::null());
-    let mut child = cmd.spawn().map_err(|e| format!("spawn failed: {e}"))?;
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        cmd.creation_flags(0x0800_0000); // CREATE_NO_WINDOW
+    }
+    log_line(&app, &format!("spawning {} on port {BACKEND_PORT}", path.display()));
+    let child = cmd.spawn().map_err(|e| {
+        let msg = format!("spawn failed: {e}");
+        log_line(&app, &msg);
+        msg
+    })?;
     state.0.lock().unwrap().replace(child);
 
     let app_health = app.clone();
     thread::spawn(move || {
-        for attempt in 0..30 {
+        for attempt in 1..=30 {
             thread::sleep(Duration::from_secs(2));
             if TcpStream::connect_timeout(&addr, Duration::from_secs(2)).is_ok() {
+                log_line(&app_health, &format!("health check PASSED on port {BACKEND_PORT} (attempt {attempt})"));
                 let _ = app_health.emit("backend-status", "ready");
                 return;
             }
         }
+        log_line(&app_health, &format!("health check FAILED: nothing listens on port {BACKEND_PORT}"));
         let _ = app_health.emit("backend-status", "error: backend not reachable");
     });
 
-    Ok("Backend starting on port 11020".into())
+    Ok(format!("Backend starting on port {BACKEND_PORT}"))
 }

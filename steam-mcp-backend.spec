@@ -1,21 +1,27 @@
-﻿import sys, os
+import sys, os
 site_pkgs = os.path.abspath('.venv/Lib/site-packages')
 if site_pkgs not in sys.path:
     sys.path.insert(0, site_pkgs)
 # -*- mode: python ; coding: utf-8 -*-
 # Tauri sidecar â€” single-file backend (FastAPI + MCP on :11020)
 from PyInstaller.building.build_main import Analysis, EXE, PYZ
-from PyInstaller.utils.hooks import copy_metadata
+from PyInstaller.utils.hooks import collect_data_files, collect_submodules, copy_metadata
 
 datas = [
-    ("src/steam_mcp", "src/steam_mcp"),
+    ("src/steam_mcp/skills", "steam_mcp/skills"),
     ("pyproject.toml", "."),
+    *collect_data_files("prefab_ui"),  # the card renderer page
 ]
-for pkg in ("fastmcp", "fastapi", "uvicorn", "pydantic", "starlette", "httpx", "prefab_ui", "structlog"):
+for pkg in ("fastmcp", "fastapi", "uvicorn", "pydantic", "starlette", "httpx", "prefab_ui", "structlog", "mcp"):
     try:
         datas += copy_metadata(pkg)
     except Exception:
         pass
+
+# FastMCP and mcp import these by name at run time.
+hiddenimports_extra = ["mcp", "mcp.types", "joserfc", "joserfc.jwk", "joserfc.jwt", "cachetools"]
+for pkg in ("key_value", "steam_mcp"):
+    hiddenimports_extra += collect_submodules(pkg)
 
 a = Analysis(
     ["run_server.py"],
@@ -39,8 +45,9 @@ a = Analysis(
         "steam_mcp.mcp.tools.agentic",
         "steam_mcp.mcp.tools.prompts",
         "steam_mcp.mcp.tools.resources",
-    "_strptime",
-],
+        "_strptime",
+        *hiddenimports_extra,
+    ],
 hookspath=[],
     
     hooksconfig={},
