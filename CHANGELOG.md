@@ -1,9 +1,24 @@
-
 # Changelog
 
-## [Unreleased] - 2026-12-26
+## [0.3.3] - 2026-12-26
+
+### Changed
+- The desktop app uses its own port 11338, so it runs beside the development servers on 11020/11021.
+
+### Added
+- `.env.example` with every setting the server reads.
+- `GET /api/v1/request-log`: method, path and status of recent requests, used by the installer test.
 
 ### Fixed
+- `steam_publish`: `checklist`, `monetization`, `generate_vdf` and the three upload operations failed on every call.
+  They work again and use the app ID, depot ID, folder and branch from the call.
+- Over stdio (Claude Desktop, Cursor) every tool that calls Steam failed with "HTTP client not initialized".
+- The HTTP endpoint `/mcp` answered every request with an error 500.
+- The Claude Desktop bundle had no list of its dependencies and did not pass on the Steam key and ID it asks for.
+- The Logs page asked the wrong port and stayed empty in the desktop app.
+- The packaged backend lacked the MCP tools in stdio mode and the skill file.
+- The desktop app opened a console window for its backend.
+- The installer build could copy the developer's own `.env` into the installer. It now takes `.env.example` only.
 - Closing the desktop app left its backend server running, and the next start used that old server, also after
   an update (fleet BUG-136). The app now stops the whole backend on exit, and at startup removes a server that an
   earlier run left behind. Dev servers and services on the port are not touched.

@@ -1,5 +1,5 @@
 # steam-mcp
-> MCP server for Valve Steam — portmanteau tools, prefab cards, hybrid LLM chat, Tauri native shell. v0.3.1 · ports 11020/11021.
+> MCP server for Valve Steam - portmanteau tools, prefab cards, hybrid LLM chat, Tauri native shell. v0.3.3 · ports 11020/11021.
 
 ## Docs
 - [Readme](README.md): Quick start, tools, architecture
