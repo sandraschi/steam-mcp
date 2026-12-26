@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { apiGet, type StatusResponse } from "../lib/api";
+import { API_BASE, apiGet, type StatusResponse } from "../lib/api";
 
 export default function Help() {
   const { data: status } = useQuery({
@@ -7,7 +7,7 @@ export default function Help() {
     queryFn: () => apiGet<StatusResponse>("/status"),
   });
 
-  const version = status?.version ?? "0.3.2";
+  const version = status?.version ?? "0.3.3";
 
   const portmanteau = [
     ["steam_profile", "own, summaries, friends, resolve_vanity", "API key"],
@@ -51,7 +51,7 @@ export default function Help() {
               Run <code className="text-blue-400">just serve</code> or <code className="text-blue-400">start.ps1</code>
             </li>
             <li>
-              MCP endpoint: <code className="text-blue-400">http://localhost:11020/mcp</code>
+              MCP endpoint: <code className="text-blue-400">{API_BASE || "http://127.0.0.1:11020"}/mcp</code>
             </li>
             <li>
               Use the <strong>Chat</strong> page to run tools from the dashboard
@@ -109,8 +109,7 @@ export default function Help() {
           <h2 className="text-lg font-semibold mb-2">Publishing on Steam</h2>
           <p className="text-zinc-400">
             Set <code className="text-blue-400">STEAMCMD_PATH</code> and run{" "}
-            <code className="text-blue-400">steam_publish(operation=&apos;checklist&apos;)</code>.
-            See{" "}
+            <code className="text-blue-400">steam_publish(operation=&apos;checklist&apos;)</code>. See{" "}
             <a
               href="https://github.com/sandraschi/mcp-central-docs/blob/main/docs/gamedev/STEAM_PUBLISHING.md"
               className="text-blue-400 underline"
@@ -135,11 +134,13 @@ export default function Help() {
           <h2 className="text-lg font-semibold mb-2">Cross-Fleet Pipeline</h2>
           <p className="text-zinc-400">
             Steam-MCP is the publishing backend for{" "}
-            <a href="https://github.com/sandraschi/godot-mcp" className="text-blue-400 underline">godot-mcp</a>.
-            Export Windows builds from Godot, stage in the fleet exchange, and upload via SteamPipe:
+            <a href="https://github.com/sandraschi/godot-mcp" className="text-blue-400 underline">
+              godot-mcp
+            </a>
+            . Export Windows builds from Godot, stage in the fleet exchange, and upload via SteamPipe:
           </p>
           <pre className="text-xs text-zinc-500 mt-2 font-mono">
-godot-mcp (export + stage) → steam-mcp (VDF + steamcmd upload)
+            godot-mcp (export + stage) → steam-mcp (VDF + steamcmd upload)
           </pre>
         </section>
 
@@ -147,31 +148,66 @@ godot-mcp (export + stage) → steam-mcp (VDF + steamcmd upload)
           <h2 className="text-lg font-semibold mb-2">Documentation</h2>
           <ul className="list-disc list-inside space-y-1 text-zinc-400">
             <li>
-              <a href="https://github.com/sandraschi/steam-mcp/blob/main/INSTALL.md" className="text-blue-400 underline">Installation</a>
+              <a
+                href="https://github.com/sandraschi/steam-mcp/blob/main/INSTALL.md"
+                className="text-blue-400 underline"
+              >
+                Installation
+              </a>
               {" — "}all install methods, prerequisites
             </li>
             <li>
-              <a href="https://github.com/sandraschi/steam-mcp/blob/main/docs/CONFIGURATION.md" className="text-blue-400 underline">Configuration</a>
+              <a
+                href="https://github.com/sandraschi/steam-mcp/blob/main/docs/CONFIGURATION.md"
+                className="text-blue-400 underline"
+              >
+                Configuration
+              </a>
               {" — "}env vars and Steam auth
             </li>
             <li>
-              <a href="https://github.com/sandraschi/steam-mcp/blob/main/docs/TOOLS.md" className="text-blue-400 underline">Tool Reference</a>
+              <a
+                href="https://github.com/sandraschi/steam-mcp/blob/main/docs/TOOLS.md"
+                className="text-blue-400 underline"
+              >
+                Tool Reference
+              </a>
               {" — "}full operation reference with examples
             </li>
             <li>
-              <a href="https://github.com/sandraschi/mcp-central-docs/blob/main/docs/gamedev/STEAM_PUBLISHING.md" className="text-blue-400 underline">Steam Publishing</a>
+              <a
+                href="https://github.com/sandraschi/mcp-central-docs/blob/main/docs/gamedev/STEAM_PUBLISHING.md"
+                className="text-blue-400 underline"
+              >
+                Steam Publishing
+              </a>
               {" — "}Steamworks setup, Direct fee, credentials
             </li>
             <li>
-              <a href="https://github.com/sandraschi/steam-mcp/blob/main/docs/DEVELOPMENT.md" className="text-blue-400 underline">Development</a>
+              <a
+                href="https://github.com/sandraschi/steam-mcp/blob/main/docs/DEVELOPMENT.md"
+                className="text-blue-400 underline"
+              >
+                Development
+              </a>
               {" — "}contributing, local setup, standards
             </li>
             <li>
-              <a href="https://github.com/sandraschi/steam-mcp/blob/main/docs/TROUBLESHOOTING.md" className="text-blue-400 underline">Troubleshooting</a>
+              <a
+                href="https://github.com/sandraschi/steam-mcp/blob/main/docs/TROUBLESHOOTING.md"
+                className="text-blue-400 underline"
+              >
+                Troubleshooting
+              </a>
               {" — "}common issues and fixes
             </li>
             <li>
-              <a href="https://github.com/sandraschi/mcp-central-docs/blob/main/projects/steam-mcp/README.md" className="text-blue-400 underline">Fleet Project Page</a>
+              <a
+                href="https://github.com/sandraschi/mcp-central-docs/blob/main/projects/steam-mcp/README.md"
+                className="text-blue-400 underline"
+              >
+                Fleet Project Page
+              </a>
               {" — "}central docs overview
             </li>
           </ul>

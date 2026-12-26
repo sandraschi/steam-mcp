@@ -1,6 +1,6 @@
-export const API_BASE = "http://127.0.0.1:11021";
-const API_ROOT = (import.meta.env.VITE_API_BASE as string | undefined)?.replace(/\/$/, "") ?? "";
-const BASE = `${API_ROOT}/api`;
+/** Backend address. Empty in dev, where Vite proxies /api; the installer build sets it to the app's own port. */
+export const API_BASE = (import.meta.env.VITE_API_BASE as string | undefined)?.replace(/\/$/, "") ?? "";
+const BASE = `${API_BASE}/api`;
 
 export interface ApiResponse<T = unknown> {
   success: boolean;
