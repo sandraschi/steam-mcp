@@ -45,7 +45,8 @@ export default function Dashboard() {
       <div className="rounded-lg border border-zinc-800 bg-zinc-900 p-6">
         <h2 className="text-lg font-semibold mb-2">Portmanteau tools</h2>
         <p className="text-sm text-zinc-400 mb-4">
-          v0.2.0 — {status?.tool_count ?? 0} MCP tools. Use the Chat page or connect an MCP client to `/mcp`.
+          {status && `v${status.version} - `}
+          {status?.tool_count ?? 0} MCP tools. Use the Chat page or connect an MCP client to `/mcp`.
         </p>
         <div className="grid grid-cols-2 gap-3 text-sm">
           {[

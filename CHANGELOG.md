@@ -10,6 +10,8 @@
 - `GET /api/v1/request-log`: method, path and status of recent requests, used by the installer test.
 
 ### Fixed
+- Dashboard shows the real version instead of a fixed 0.2.0; the connection status is readable, and screen readers no longer read
+  the menu icons.
 - `steam_publish`: `checklist`, `monetization`, `generate_vdf` and the three upload operations failed on every call.
   They work again and use the app ID, depot ID, folder and branch from the call.
 - Over stdio (Claude Desktop, Cursor) every tool that calls Steam failed with "HTTP client not initialized".

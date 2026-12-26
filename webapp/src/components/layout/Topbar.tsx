@@ -22,7 +22,7 @@ export default function Topbar() {
             data-testid="connection-status"
             className={`w-2 h-2 rounded-full ${connStatus === "connected" ? "bg-green-500" : connStatus === "connecting" ? "bg-yellow-500 animate-pulse" : "bg-red-500"}`}
           />
-          <span data-testid="connection-label" className="capitalize text-zinc-500">
+          <span data-testid="connection-label" className="text-sm capitalize text-zinc-200">
             {connStatus}
           </span>
         </div>

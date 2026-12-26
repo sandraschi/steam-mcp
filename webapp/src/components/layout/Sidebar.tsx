@@ -24,7 +24,7 @@ export default function Sidebar() {
           }
           end={link.to === "/"}
         >
-          <span>{link.icon}</span>
+          <span aria-hidden="true">{link.icon}</span>
           <span>{link.label}</span>
         </NavLink>
       ))}
