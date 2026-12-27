@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
 import os
 import re
@@ -99,12 +100,13 @@ class SteamAIRouter:
 
 
 async def ollama_available() -> bool:
-    for host in ("http://127.0.0.1:11434", "http://localhost:11434"):
+    """Ask both addresses at once, at most one second: the dashboard's status check waits for this."""
+
+    async def answers(host: str) -> bool:
         try:
-            async with httpx.AsyncClient(timeout=2.0) as client:
-                r = await client.get(f"{host}/api/tags")
-                if r.status_code == 200:
-                    return True
-        except (httpx.ConnectError, httpx.TimeoutException, httpx.HTTPError):
-            continue
-    return False
+            async with asyncio.timeout(1.0), httpx.AsyncClient() as client:
+                return (await client.get(f"{host}/api/tags")).status_code == 200
+        except (TimeoutError, httpx.HTTPError):
+            return False
+
+    return any(await asyncio.gather(answers("http://127.0.0.1:11434"), answers("http://localhost:11434")))

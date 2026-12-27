@@ -10,6 +10,7 @@
 - `GET /api/v1/request-log`: method, path and status of recent requests, used by the installer test.
 
 ### Fixed
+- On a PC without Ollama the dashboard switched to "Offline" although the server was running.
 - Dashboard shows the real version instead of a fixed 0.2.0; the connection status is readable, and screen readers no longer read
   the menu icons.
 - `steam_publish`: `checklist`, `monetization`, `generate_vdf` and the three upload operations failed on every call.
