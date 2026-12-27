@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "smoke_version": 28,
+  "product": "Steam MCP",
+  "installer": "new-setup.exe",
+  "installer_sha256": "0ab864e4e126456c1b9b2ad4f6c2b9da579165b1972ed2bc7a77be25f75111dd",
+  "installer_size": 34260862,
+  "pywinauto": true,
+  "backend_receipt_proof": true,
+  "phases": [
+    {
+      "name": "Kill stale processes",
+      "ok": true
+    },
+    {
+      "name": "Install NSIS",
+      "ok": true
+    },
+    {
+      "name": "Launch app",
+      "ok": true
+    },
+    {
+      "name": "Verify window",
+      "ok": true
+    },
+    {
+      "name": "Screenshot",
+      "ok": true
+    },
+    {
+      "name": "Feature route",
+      "ok": true
+    },
+    {
+      "name": "Check diagnostics",
+      "ok": true
+    },
+    {
+      "name": "WebView bridge",
+      "ok": true
+    },
+    {
+      "name": "Nav click-through",
+      "ok": true
+    },
+    {
+      "name": "Backend-receipt proof",
+      "ok": true
+    },
+    {
+      "name": "Analyze app logs",
+      "ok": true
+    },
+    {
+      "name": "No terminals opened by the app",
+      "ok": true
+    },
+    {
+      "name": "Uninstall",
+      "ok": true
+    }
+  ],
+  "passed": 13,
+  "failed": 0,
+  "all_passed": true,
+  "finished_at": "2026-12-27T14:21:26.692136+00:00"
+}
